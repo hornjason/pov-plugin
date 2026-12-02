@@ -56,7 +56,8 @@ fails. About 11 minutes per run.
 
 **Second full run, same day, after the fix: 12 of 12 PASS**, about 11 minutes.
 Both runs recorded one deviation: they probed the default ports before reading
-`POV_DASHBOARD_URL`. Step 1 now opens with the command that reads it (f4ef00e).
+`POV_DASHBOARD_URL`. Step 1 now opens with the command that reads it (f4ef00e), and a
+third run after that change tried only the explicit URL: 12 of 12 PASS again.
 
 The POV itself was usable. The reviewer still failed SC-5, SC-26, SC-28 and SC-37
 after three passes, so the report said "not ready to send" and listed the fixes.
