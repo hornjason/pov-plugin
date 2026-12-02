@@ -177,8 +177,11 @@ else
   else
     check "template" 1 "stylesheet differs from the shipped template (or no template found)"
   fi
-  if grep -q '{{' "$HTML"; then
-    check "placeholders" 1 "unfilled: $(grep -o '{{[A-Z_]*}}' "$HTML" | sort -u | tr '\n' ' ')"
+  # Outside comments only: the template's own instructions say
+  # "Replace every {{PLACEHOLDER}}", and a filled page keeps that comment.
+  left="$(perl -0777 -pe 's/<!--.*?-->//gs' "$HTML" | grep -o '{{[A-Z_]*}}' | sort -u | tr '\n' ' ' || true)"
+  if [ -n "$left" ]; then
+    check "placeholders" 1 "unfilled: $left"
   else
     check "placeholders" 0 "every placeholder filled"
   fi

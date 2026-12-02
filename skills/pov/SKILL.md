@@ -629,9 +629,14 @@ the dashboard), SC-35 (needs a paid detection service) and SC-39 (mobile
 render). Report each as UNMEASURED by id (SC-S10). UNMEASURED is never a
 pass.
 
-**A failed check means revise and re-run all of it**, commands and reviewer.
-Re-tightening copy to fit one page counts as a revision. The report has to
-describe the files you deliver (SC-S14).
+**A failed check means revise and re-run all of it**, commands and reviewer,
+with a fresh reviewer each time. Re-tightening copy to fit one page counts as
+a revision. The report has to describe the files you deliver (SC-S14).
+
+**Stop after three reviewer passes.** If anything still fails, do not keep
+rewriting: mark the POV **not ready to send**, and list each remaining
+failure with the exact change a human should make. A reviewer that never says
+yes is information, not a reason to loop.
 
 ### S6. Report
 
