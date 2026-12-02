@@ -117,7 +117,7 @@ unreadable in the HTML and re-render.
 **MACHINE**, recorded verbatim in the report:
 
 ```bash
-style() { perl -0777 -ne 'print $1 if /(<style.*?<\/style>)/s' "$1"; }
+style() { perl -0777 -ne 's/<!--.*?-->//gs; print $1 if /(<style.*?<\/style>)/s' "$1"; }
 T="${CLAUDE_PLUGIN_ROOT}/templates/deck.html.tmpl"
 for D in internal external; do
   [ "$(style deck-$D.html)" = "$(style "$T")" ] && echo "$D: stylesheet identical" || echo "$D: STYLESHEET CHANGED"

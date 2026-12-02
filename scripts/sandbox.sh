@@ -172,7 +172,7 @@ if [ -z "$OUT" ]; then
 fi
 check "output folder" 0 "${OUT#$WORK/}"
 
-style() { perl -0777 -ne 'print $1 if /(<style.*?<\/style>)/s' "$1"; }
+style() { perl -0777 -ne 's/<!--.*?-->//gs; print $1 if /(<style.*?<\/style>)/s' "$1"; }
 unfilled() { perl -0777 -pe 's/<!--.*?-->//gs' "$1" | grep -o '{{[A-Z_]*}}' | sort -u | tr '\n' ' ' || true; }
 pdf_pages() { perl -0777 -ne 'print scalar(() = /\/Type\s*\/Page(?![sA-Za-z])/g)' "$1"; }
 
@@ -252,7 +252,7 @@ HTML="$OUT/one-pager.html"
 if [ ! -f "$HTML" ]; then
   check "html" 1 "one-pager.html missing"
 else
-  style() { perl -0777 -ne 'print $1 if /(<style.*?<\/style>)/s' "$1"; }
+  style() { perl -0777 -ne 's/<!--.*?-->//gs; print $1 if /(<style.*?<\/style>)/s' "$1"; }
   if [ -n "$TEMPLATE" ] && [ -n "$(style "$TEMPLATE")" ] && [ "$(style "$HTML")" = "$(style "$TEMPLATE")" ]; then
     check "template" 0 "stylesheet byte-identical to the shipped template"
   else
