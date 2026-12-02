@@ -1,6 +1,6 @@
 ---
 name: pov
-description: Generate an unsolicited customer POV — a one-page visual document plus the outreach email that carries it. Pulls account intelligence from a locally running dashboard, or, with no dashboard, from notes, decks and folders the user points it at plus web research. Builds a convergence thesis connecting 2-3 customer initiatives and renders it through one shipped template. Also builds closing-the-loop decks (internal and external, as HTML, PDF and PowerPoint) for partner or multi-party POVs. USE WHEN run a POV, create a POV, build a POV for, POV one-pager, convergence thesis, unsolicited POV, outreach one-pager, customer POV, write a POV email, POV deck, closing the loop, internal and external deck, partner POV.
+description: Generate an unsolicited customer POV — a one-page visual document plus the outreach email that carries it. Pulls account intelligence from a locally running dashboard, or, with no dashboard, from notes, decks and folders the user points it at plus web research. Builds a convergence thesis connecting 2-3 customer initiatives and renders it through one shipped template. Two formats: the one-page POV that goes in an email, and the long-form POV, closing-the-loop decks (internal and external, dark Red Hat slides as HTML, PDF and PowerPoint). USE WHEN run a POV, create a POV, build a POV for, POV one-pager, convergence thesis, unsolicited POV, outreach one-pager, customer POV, write a POV email, long-form POV, POV deck, closing the loop, internal and external deck, partner POV.
 doc-type: reference
 status: active
 owner: jason
@@ -67,8 +67,9 @@ Logistics using ~/accounts/northwind/ and this call summary". With a dashboard,
 that material goes in as `sources` (step 3). Without one, it is what makes
 **standalone mode** possible — see "Standalone mode" below.
 
-If the user asks for a **deck** (slides, PowerPoint, Google Slides, "closing
-the loop", an internal and an external deck), see "Deck format" at the end of
+The default is the **one-page POV**, the page that goes in an email. If the user
+asks for a **long-form POV** (a deck, slides, PowerPoint, Google Slides, "closing
+the loop", an internal and an external deck), see "Long-form POV" at the end of
 this file.
 
 ## Steps
@@ -664,11 +665,11 @@ Write `score-report.md` and give the same summary in your reply:
 
 Do not send anything.
 
-## Deck format: closing the loop
+## Long-form POV: closing-the-loop decks
 
-For when the user asks for a deck instead of, or as well as, the one-pager:
-slides, PowerPoint, Google Slides, "closing the loop", or an internal and an
-external deck. It suits partner and multi-party POVs, where the argument is a
+The longer form of the same point of view, for a meeting rather than an email.
+For when the user asks for a long-form POV, a deck, slides, PowerPoint, Google
+Slides, "closing the loop", or an internal and an external deck. It suits partner and multi-party POVs, where the argument is a
 loop across about ten slides rather than one thesis on one page.
 
 **Read `${CLAUDE_PLUGIN_ROOT}/skills/pov/references/deck-format.md` and follow
@@ -679,5 +680,6 @@ two decks built from `${CLAUDE_PLUGIN_ROOT}/templates/deck.html.tmpl`, each
 rendered to HTML, PNGs, a PDF and a PowerPoint file, checked by commands and a
 separate reviewer.
 
-If the user asked for both formats, build the one-pager first; the deck
-reuses its facts.
+If the user asked for both, build the one-page POV first; the deck reuses its
+facts. Every deck comes out in the same dark Red Hat design, because it is
+built from the one shipped template and the checks refuse a changed stylesheet.

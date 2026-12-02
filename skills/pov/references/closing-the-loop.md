@@ -5,12 +5,12 @@ owner: jason
 updated: 2026-12-02
 ---
 
-# Closing the loop: the deck format
+# Closing the loop: the long-form POV
 
-The method behind the deck format in SKILL.md ("Deck format: closing the loop").
+The method behind the long-form POV in SKILL.md ("Long-form POV: closing-the-loop decks").
 It was developed on two real partner engagements, written up here without the
-names. Where the one-pager argues one convergence thesis on one page, this
-format argues a loop across ten or so slides, in two decks: an internal one
+names. Where the one-page POV argues one convergence thesis on one page for an
+email, the long-form POV argues a loop across ten or so slides, in two decks: an internal one
 for the account team and an external one for the account.
 
 Use it when the argument has more than one party in it (a partner, a

@@ -1,7 +1,7 @@
 {
   "name": "pov",
   "version": "0.3.0",
-  "description": "Generate research-backed customer POVs from dashboard intelligence, or from your own account notes plus web research: a one-pager with outreach emails, or closing-the-loop decks (internal and external) as HTML, PDF and PowerPoint.",
+  "description": "Generate research-backed customer POVs from dashboard intelligence, or from your own account notes plus web research: a one-page POV with its outreach emails, or a long-form POV as closing-the-loop decks (internal and external) in HTML, PDF and PowerPoint.",
   "author": {
     "name": "Jason Horn"
   },

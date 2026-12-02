@@ -5,7 +5,7 @@ owner: jason
 updated: 2026-12-02
 ---
 
-# Deck format: the procedure
+# Long-form POV: the procedure
 
 SKILL.md routes here when the user asks for a deck. Read
 `closing-the-loop.md` (the method) and `slide-spec.md` (sizes and colours)

@@ -6,7 +6,7 @@ owner: jason
 updated: 2026-12-02
 ---
 
-# ADR-002 — A second format: closing-the-loop decks
+# ADR-002 — A second format: the long-form POV (closing-the-loop decks)
 
 ## Context
 
@@ -15,7 +15,8 @@ partner engagements were argued a different way, as a loop across about ten
 slides in two decks (internal and external), built from one HTML deck
 template and delivered as PowerPoint and Google Slides. They landed well.
 Jason asked on 2026-12-02 for the plugin to replicate that format as a second
-option, using the same template.
+option, using the same template. He called it the longer form of the same
+point of view; the one-pager is the form that goes in emails.
 
 The original pipeline was HTML, then Playwright screenshots, then a Python
 script assembling a PPTX, then a Drive upload. Playwright needs Node and a
@@ -24,7 +25,9 @@ browser download; the plugin promises no executable surface
 
 ## Decision
 
-1. **A second format, chosen by asking for it.** "Deck", "slides",
+1. **A second format, the long-form POV, chosen by asking for it.** The
+   existing format is named the one-page POV, the page that goes in an email
+   (Jason, 2026-12-02). "Deck", "slides",
    "PowerPoint", "closing the loop", "internal and external deck". The
    one-pager stays the default. The deck works in both modes (ADR-001): facts
    from the dashboard's context call, or from the user's material plus

@@ -69,12 +69,13 @@ Two limits, said up front:
   deterministic code; standalone checks are shell arithmetic plus a model reviewer.
   Criteria with no standalone instrument are reported as unmeasured, never as passes.
 
-### Decks: closing the loop
+### Long-form POV: closing-the-loop decks
 
-For partner or multi-party POVs, ask for a deck:
+The default output is the **one-page POV**, the page you attach to an email. For a
+meeting, or a partner or multi-party argument, ask for the **long-form POV**:
 
 ```
-build a closing-the-loop deck for Acme Corp using ~/accounts/acme/
+build a long-form POV for Acme Corp using ~/accounts/acme/
 ```
 
 It writes a claims ledger and a narrative first, then two decks on one spine, an
@@ -168,7 +169,7 @@ whole thing before you trust it. Standalone mode's checks are shell commands wri
 in `SKILL.md`, run by your own session where you can see them. The two files under
 `scripts/` are development tools that nothing runs for you.
 
-The deck format adds two things that run, and only when you ask for a deck: a
+The long-form POV adds two things that run, and only when you ask for one: a
 six-line script inside `templates/deck.html.tmpl` that marks slides whose content
 does not fit (it runs in the headless browser rendering the deck), and a short
 `python-pptx` script written out in `skills/pov/references/deck-format.md` that your
@@ -198,7 +199,7 @@ checks for repo structure and spec drift.
 scripts/sandbox.sh                                   # this checkout, fictional notes
 scripts/sandbox.sh --material ~/accounts/acme/ --customer "Acme Corp"
 scripts/sandbox.sh --source hornjason/pov-plugin     # what GitHub serves today
-scripts/sandbox.sh --format deck                     # the deck format instead of the one-pager
+scripts/sandbox.sh --format deck                     # the long-form POV (decks) instead of the one-pager
 ```
 
 Every run starts from nothing: a new temporary folder, an empty Claude Code config (no
