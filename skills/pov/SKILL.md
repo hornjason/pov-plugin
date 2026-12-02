@@ -1,10 +1,10 @@
 ---
 name: pov
-description: Generate an unsolicited customer POV — a one-page visual document plus the outreach email that carries it. Pulls account intelligence from a locally running dashboard, builds a convergence thesis connecting 2-3 customer initiatives, and publishes the artifacts back to the customer's Drive folder. USE WHEN run a POV, create a POV, build a POV for, POV one-pager, convergence thesis, unsolicited POV, outreach one-pager, customer POV, write a POV email.
+description: Generate an unsolicited customer POV — a one-page visual document plus the outreach email that carries it. Pulls account intelligence from a locally running dashboard, or, with no dashboard, from notes, decks and folders the user points it at plus web research. Builds a convergence thesis connecting 2-3 customer initiatives and renders it through one shipped template. USE WHEN run a POV, create a POV, build a POV for, POV one-pager, convergence thesis, unsolicited POV, outreach one-pager, customer POV, write a POV email.
 doc-type: reference
 status: active
 owner: jason
-updated: 2026-10-19
+updated: 2026-12-02
 ---
 
 # POV Generator
@@ -62,13 +62,18 @@ The customer name is the only required input **from the user**. The point of
 view itself is required by the API, so if the user has not said what they want
 to argue, ask — see step 3.
 
+The user may also point at their own material: "run a POV for Northwind
+Logistics using ~/accounts/northwind/ and this call summary". With a dashboard,
+that material goes in as `sources` (step 3). Without one, it is what makes
+**standalone mode** possible — see the last section of this file.
+
 ## Steps
 
 ### 1. Find the dashboard, or refuse
 
 **If `POV_DASHBOARD_URL` is set, use it and probe nothing else.** An explicit
-answer is not a hint to be second-guessed. If it does not answer, that is a
-refusal — do not fall back to a search.
+answer is not a hint to be second-guessed. If it does not answer, do not fall
+back to discovery; treat it as **None** below.
 
 Otherwise discover it. Probe **one port at a time**, and for each port try the
 host aliases in order, stopping at the first that answers:
@@ -94,15 +99,25 @@ the prompt below that matters.
 
 Then, on the number of distinct dashboards found:
 
-**None.** Stop. Name **every** URL you tried, one per line, and print:
+**None.** Name **every** URL you tried, one per line. Then:
+
+- **The user gave you account material** (files, folders or pasted notes):
+  switch to **standalone mode**, the last section of this file, and skip
+  steps 2, 3, 5 and 7.
+- **They did not:** stop, and print:
 
 ```
-Start the dashboard, then run this again.
+No dashboard answered, and no account material was given.
+Start the dashboard, or point me at what you know about the account
+(notes, a brief, a deck or an account plan, as a file or folder path, or
+pasted text), then run this again.
 ```
 
 Do not fall back to web research alone and present the result as a normal POV.
 The account intelligence is what makes it credible, and a POV built without it
-is the generic outreach rule 11 warns against.
+is the generic outreach rule 11 warns against. Standalone mode keeps that
+rule: the user's own material is required there too, and research only adds
+to it.
 
 **Exactly one.** Use it. Say which one, including the port, before continuing.
 
@@ -384,11 +399,23 @@ change is a file they keep, can read, can diff and can delete. Tell them where
 you put it. A look that lives only in one conversation is a look that is gone
 next week, which is the failure claim 3 describes from the other direction.
 
-Then render:
+Then render with headless Chrome. There is usually no `chrome` command on the
+PATH, so find the binary first:
 
+```bash
+CHROME="${CHROME_PATH:-}"
+for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+         "/Applications/Chromium.app/Contents/MacOS/Chromium" \
+         "$(command -v google-chrome)" "$(command -v chromium)" "$(command -v chromium-browser)"; do
+  [ -z "$CHROME" ] && [ -n "$c" ] && [ -x "$c" ] && CHROME="$c"
+done
+"$CHROME" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=one-pager.pdf one-pager.html
+perl -0777 -ne 'print scalar(() = /\/Type\s*\/Page(?![sA-Za-z])/g), "\n"' one-pager.pdf
 ```
-chrome --headless --disable-gpu --print-to-pdf=<out.pdf> --no-pdf-header-footer <in.html>
-```
+
+The last line prints the page count from the PDF itself. **Believe the file,
+not the exit status:** Chrome can write a complete PDF and then exit non-zero
+while it shuts down. No PDF, or `0`, is a failed render.
 
 Headless Chrome is what produced the validated one-pagers. The spec calls the
 artifact "a PDF rendered from HTML" and for a long time nothing here named a
@@ -457,3 +484,168 @@ score is the score.
 - Do not reference anything from internal systems — ticket counts, subscription numbers,
   pipeline values (rule 36).
 - Do not send anything. This skill produces drafts for a human to review and send.
+
+## Standalone mode: no dashboard
+
+For when step 1 finds no dashboard and the user has given you account
+material. The spec, step 4's writing rules and step 6's template all still
+apply. What changes is where the facts come from and what checks the result.
+Decision record: `${CLAUDE_PLUGIN_ROOT}/docs/adr/ADR-001-standalone-mode.md`.
+Criteria: `${CLAUDE_PLUGIN_ROOT}/specs/STANDALONE-SPEC.md`.
+
+Begin your output with this line, and put it at the top of the score report
+too (SC-S3):
+
+```
+Mode: standalone (no dashboard answered; built from your material)
+```
+
+### S1. Read the user's material
+
+The user points you at it: files, folders, pasted text, or any mix ("use
+~/accounts/northwind/ and this call summary"). Read all of it: notes, briefs,
+decks, call notes, account plans, past emails. For a folder, read every text,
+markdown, PDF and slide export in it. List what you read and anything you
+could not open.
+
+If there is no material, refuse with step 1's message (SC-S2). Research
+alone never makes a POV (SC-S4).
+
+If the material does not make plain what the POV should argue, ask, as
+step 3 does.
+
+### S2. Build the foundational intelligence
+
+Run the prompts in `${CLAUDE_PLUGIN_ROOT}/skills/pov/references/research-prompts.md`
+with your web search tools, as that file says (prompts 1 and 3 by default).
+This is the layer the dashboard would have supplied. **The user's material
+sits on top of it and wins any conflict.** When the user points you at more
+intelligence later (another folder, a new call summary), read it the same way
+and say what it changes.
+
+From the material and the research, build what the dashboard's context call
+would have returned:
+
+- **initiatives**, by the customer's own program names where the material
+  has them
+- **signals**, each with a date and a source
+- **personas** for the emails (name and role)
+- **the sender** (name and title); ask if the material does not say
+
+Keep a **claims ledger**: every fact you mean to use, with where it came from
+(a material file, or a URL). It goes into the score report (SC-S5), and the
+reviewer checks the page against it (SC-S6).
+
+### S3. Write
+
+Follow step 4, with these differences:
+
+- **Facts come from the claims ledger only.** No entry, no claim.
+- **Peer references are optional.** Use one only when the material or the
+  research gives a real company, a concrete metric and a URL. Never invent
+  one, and never use an anonymous one ("a leading bank"). With none, leave the
+  peer row out and say so in the report.
+- **Stat tiles need an attribution from the ledger**, or leave them out.
+- **Voice:** the user's own, if their material has emails they wrote or they
+  describe it. Otherwise plain and direct.
+
+Write it, then stop. **Do not score it yourself** (SC-S9).
+
+### S4. Render, and write the files
+
+Step 6, unchanged: the shipped template (or its override), every placeholder
+filled, CSS and markup untouched, one page. Write everything to
+`pov-out/<customer-slug>/` in the working directory:
+
+| Path | What |
+|---|---|
+| `artifact.json` | what you wrote in S3, in step 4's shape |
+| `one-pager.html` | the filled template |
+| `one-pager.pdf` | the render |
+| `emails/<persona-slug>-short.txt` | `Subject: ...`, a blank line, the 75-125 word version |
+| `emails/<persona-slug>-long.txt` | the same, under 200 words |
+| `research/` | S2's answers |
+| `score-report.md` | S6 |
+
+Nothing leaves the machine. Never call a publish endpoint (SC-S13).
+
+### S5. Check: commands for arithmetic, a separate reviewer for judgment
+
+**MACHINE criteria.** Run these from the output folder and record each
+command's output verbatim in the report (SC-S7):
+
+```bash
+# The visible page text: no <head>, no comments, no tags
+perl -0777 -pe 's/<head.*?<\/head>//s; s/<!--.*?-->//gs; s/<[^>]+>/ /g' one-pager.html > page.txt
+# SC-16 one page
+perl -0777 -ne 'print scalar(() = /\/Type\s*\/Page(?![sA-Za-z])/g), "\n"' one-pager.pdf
+# SC-17 200-350 words of one-pager copy, on the rendered text
+wc -w < page.txt
+# SC-18 the four section headings, in this order:
+#   Your Environment, What We're Seeing, The Numbers, A Path Forward
+grep -o '<h2>[^<]*</h2>' one-pager.html
+# SC-32 the convergence callout is present (expect 1)
+grep -c 'class="callout"' one-pager.html
+# SC-20 every stat tile carries a source (the two counts must match)
+grep -c 'class="tile"' one-pager.html; grep -c 'class="s"' one-pager.html
+# SC-30 no gates; SC-4 no booking link (expect 0 lines)
+grep -c '<form' one-pager.html
+grep -inE 'log ?in|sign ?up|paywall|contact us for details|calendly' page.txt emails/*.txt
+# SC-36 nothing from internal systems (expect 0 lines)
+grep -nE 'Case [0-9]+|ticket|subscription|pipeline|node count' page.txt emails/*.txt
+# SC-12 no em dashes (expect 0 per file)
+grep -c '—' page.txt emails/*.txt
+# SC-1 words, SC-2 paragraphs (3 max), SC-10 Flesch-Kincaid grade (16 max), per email
+for f in emails/*.txt; do
+  printf '%s words=%s ' "$f" "$(sed 1d "$f" | wc -w | tr -d ' ')"
+  perl -0777 -ne 's/^Subject:.*\n//; my @p = grep /\S/, split /\n\s*\n/;
+    my @w = /[A-Za-z]+/g; my $s = () = /[.!?]+(?:\s|$)/g; $s ||= 1; my $y = 0;
+    for (@w) { my $c = () = lc($_) =~ /[aeiouy]+/g; $c-- if $c > 1 && lc($_) =~ /[^aeiouy]e$/; $y += $c || 1 }
+    printf "paragraphs=%d grade=%.1f\n", scalar @p, 0.39*@w/$s + 11.8*$y/@w - 15.59' "$f"
+done
+```
+
+The grade is an approximation (vowel-group syllables). It says so in the
+report.
+
+**JUDGMENT criteria go to a separate reviewer** (SC-S8). Spawn one subagent.
+Give it only these paths: `one-pager.html`, `emails/`, `research/`, the
+user's material, and `${CLAUDE_PLUGIN_ROOT}/specs/POV-SPEC.md`. Do not give it
+your notes, drafts, reasoning, the claims ledger or this conversation. Ask it
+for:
+
+- a verdict (pass / fail) and one line of evidence for each of SC-3, SC-5,
+  SC-6, SC-7, SC-8, SC-15, SC-19, SC-21, SC-22, SC-23, SC-24, SC-26, SC-27,
+  SC-28, SC-29, SC-31, SC-33, SC-34, SC-37, SC-40 and SC-41 (and SC-43 when
+  the user supplied a voice)
+- every claim on the page or in an email that it cannot trace to the
+  material or to a URL in `research/` (SC-S6)
+
+Record its answer verbatim. If you cannot spawn a subagent, those criteria
+are **UNMEASURED**. Never grade them yourself.
+
+**No standalone instrument:** SC-9 (the verified case-study registry lives in
+the dashboard), SC-35 (needs a paid detection service) and SC-39 (mobile
+render). Report each as UNMEASURED by id (SC-S10). UNMEASURED is never a
+pass.
+
+**A failed check means revise and re-run all of it**, commands and reviewer.
+Re-tightening copy to fit one page counts as a revision. The report has to
+describe the files you deliver (SC-S14).
+
+### S6. Report
+
+Write `score-report.md` and give the same summary in your reply:
+
+1. `Mode: standalone`, then: *"This score is not comparable to a dashboard
+   score. It comes from shell arithmetic and a model reviewer, not the
+   dashboard's deterministic gate."* (SC-S11)
+2. Each MACHINE check: the command output verbatim, then pass or fail.
+3. The reviewer's verdicts, verbatim.
+4. Every UNMEASURED criterion, by id.
+5. The claims ledger: each claim and its source.
+6. Gaps: what the material and research did not cover, for the user to check
+   before sending.
+7. Where the files are.
+
+Do not send anything.

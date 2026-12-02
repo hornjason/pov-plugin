@@ -1,9 +1,15 @@
 {
   "name": "pov",
-  "version": "0.1.0",
-  "description": "Generate research-backed customer POV one-pagers and outreach emails from local dashboard intelligence.",
+  "version": "0.2.0",
+  "description": "Generate research-backed customer POV one-pagers and outreach emails from dashboard intelligence, or from your own account notes plus web research when no dashboard is running.",
   "author": {
     "name": "Jason Horn"
   },
-  "keywords": ["pov", "outreach", "sales-engineering", "one-pager", "convergence"]
+  "keywords": [
+    "pov",
+    "outreach",
+    "sales-engineering",
+    "one-pager",
+    "convergence"
+  ]
 }

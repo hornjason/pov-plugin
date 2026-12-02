@@ -7,7 +7,7 @@
     {
       "name": "pov",
       "source": "./",
-      "description": "Generate research-backed customer POV one-pagers and outreach emails from local dashboard intelligence."
+      "description": "Generate research-backed customer POV one-pagers and outreach emails from dashboard intelligence, or from your own account notes plus web research when no dashboard is running."
     }
   ]
 }
