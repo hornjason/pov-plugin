@@ -7,7 +7,7 @@
     {
       "name": "pov",
       "source": "./",
-      "description": "Generate research-backed customer POV one-pagers and outreach emails from dashboard intelligence, or from your own account notes plus web research when no dashboard is running."
+      "description": "Generate research-backed customer POVs from dashboard intelligence, or from your own account notes plus web research: a one-page POV with its outreach emails, or a long-form POV as closing-the-loop decks (internal and external) in HTML, PDF and PowerPoint."
     }
   ]
 }

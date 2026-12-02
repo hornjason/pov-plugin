@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<!--
+  Closing-the-loop deck template. Used by the long-form POV in skills/pov/SKILL.md
+  ("Long-form POV: closing-the-loop decks"). Method: skills/pov/references/closing-the-loop.md.
+  Sizes and colours: skills/pov/references/slide-spec.md.
+
+  HOW TO USE IT
+  - Copy everything from <!DOCTYPE html> to </head> verbatim into the new deck.
+  - Do not change the first <style> block. It is the look, and it is what makes
+    two decks for two accounts read as one product. The checks compare it byte
+    for byte against this file.
+  - The second <style id="parties"> block holds the colours of the parties on the
+    deck. Change those values, nothing else in it.
+  - Build the slides from the layouts in the body below. Copy a layout, replace
+    every {{PLACEHOLDER}}, and delete the layouts you do not use. Reorder freely.
+  - Every slide keeps class="slide" and an id of s1, s2, s3 ... in order. The ids
+    are how one slide at a time is rendered to an image.
+  - Renumber the slide-number on every slide: "3 / 10".
+  - Internal decks: keep the classification line on the title slide and the
+    .conf banner on every slide. External decks: remove both.
+  - Keep the <script> at the end. It only marks slides whose content overflows,
+    so the overflow check can read the result; it changes nothing on the page.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{DECK_TITLE}}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;900&family=Red+Hat+Text:wght@400;500;600&display=swap');
+
+  :root {
+    --rh-red: #EE0000;
+    --rh-black: #151515;
+    --rh-gray-900: #1a1a1a;
+    --rh-gray-500: #c0c2c5;
+    --rh-gray-300: #f0f0f0;
+    --rh-white: #ffffff;
+    --rh-teal: #009596;
+    --rh-purple: #5e40be;
+    --rh-green: #3e8635;
+    --rh-amber: #f5a623;
+    --accent-fix: #00b4d8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    font-family: 'Red Hat Text', system-ui, sans-serif;
+    background: var(--rh-gray-900);
+    color: var(--rh-white);
+  }
+
+  .slide {
+    width: 1920px; height: 1080px;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 78px 64px 68px;
+    position: relative;
+    background: var(--rh-gray-900);
+    overflow: hidden;
+  }
+  .slide.alt { background: var(--rh-black); }
+
+  /* One slide at a time, for rendering to an image: deck.html#s3 */
+  body:has(.slide:target) .slide { display: none; }
+  body:has(.slide:target) .slide:target { display: flex; }
+
+  /* One slide per page, for the PDF */
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    .slide { break-after: page; page-break-after: always; }
+  }
+
+  .slide-number {
+    position: absolute; bottom: 28px; right: 44px;
+    font-size: 18px; color: var(--rh-gray-500); font-weight: 500;
+  }
+  .brand-strip {
+    position: absolute; top: 28px; left: 44px;
+    display: flex; gap: 14px; font-weight: 700; font-size: 18px; letter-spacing: 0.5px;
+  }
+  .brand-a { color: var(--party-a); }
+  .brand-b { color: var(--party-b); }
+  .brand-rh { color: var(--rh-red); }
+  .brand-div { color: var(--rh-gray-500); font-weight: 400; }
+
+  .wrap { width: 100%; max-width: 1600px; }
+
+  h1 { font-family: 'Red Hat Display'; font-size: 60px; font-weight: 900; line-height: 1.1; }
+  .sub { font-size: 26px; color: var(--rh-gray-500); margin-top: 12px; line-height: 1.35; }
+  .head { margin-bottom: 30px; }
+
+  .kicker {
+    font-size: 19px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--party-a); margin-bottom: 10px;
+  }
+  .group-label {
+    font-size: 21px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
+    color: #a78bfa; margin-bottom: 12px;
+  }
+  .group-label.a { color: var(--party-a); }
+
+  /* ---------- TITLE ---------- */
+  .slide-title { background: linear-gradient(135deg, #151515 0%, #0a0a12 45%, #1a0005 100%); text-align: center; }
+  .slide-title h1 { font-size: 80px; }
+  .logo-row { display: flex; justify-content: center; align-items: center; gap: 26px; margin-bottom: 52px; }
+  .badge {
+    font-size: 22px; font-weight: 700; letter-spacing: 1.5px;
+    padding: 16px 34px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03);
+  }
+  .badge.a { color: var(--party-a); border-color: var(--party-a); }
+  .badge.b { color: var(--party-b); border-color: var(--party-b); }
+  .badge.rh { color: var(--rh-red); border-color: rgba(238,0,0,0.3); }
+  .plus { font-size: 30px; color: var(--rh-gray-500); }
+  .footnote { margin-top: 56px; font-size: 24px; color: var(--rh-gray-500); font-style: italic; }
+  .classification { margin-top: 40px; font-size: 22px; font-weight: 700; letter-spacing: 1.5px; color: var(--rh-amber); }
+  .classification-note { margin-top: 8px; font-size: 19px; color: var(--rh-gray-300); }
+
+  /* ---------- CARDS ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+
+  .card {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px; padding: 34px;
+  }
+  .card h3 { font-family: 'Red Hat Display'; font-size: 30px; font-weight: 700; margin-bottom: 18px; }
+  .grid4 .card h3 { font-size: 27px; color: #ff6b6b; }
+  .card p, .card li { font-size: 24px; color: var(--rh-gray-300); line-height: 1.5; }
+  .card p + p { margin-top: 18px; }
+  .card p strong { color: var(--rh-white); }
+  .card ul { list-style: none; }
+  .card li { padding-left: 24px; position: relative; margin-bottom: 12px; }
+  .card li::before { content: "▪"; position: absolute; left: 0; color: var(--rh-gray-500); }
+
+  .card.a { border-top: 4px solid var(--party-a); }
+  .card.b { border-top: 4px solid var(--party-b); }
+  .card.rh { border-top: 4px solid var(--rh-red); }
+  .card.teal { border-top: 4px solid var(--rh-teal); }
+  .card.purple { border-top: 4px solid var(--rh-purple); }
+  .card.a h3 { color: var(--party-a); }
+  .card.b h3 { color: var(--party-b); }
+  .card.rh h3 { color: #ff6b6b; }
+  .card.teal h3 { color: #33cccc; }
+  .card.purple h3 { color: #a78bfa; }
+
+  .tag {
+    display: inline-block; font-size: 18px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    padding: 7px 16px; border-radius: 6px; margin-bottom: 16px;
+  }
+  .tag.ok   { background: rgba(62,134,53,0.2); color: #6ec96e; border: 1px solid rgba(62,134,53,0.45); }
+  .tag.gap  { background: rgba(238,0,0,0.18); color: #ff6b6b; border: 1px solid rgba(238,0,0,0.4); }
+  .tag.prod { background: rgba(0,180,216,0.16); color: #4fd3f0; border: 1px solid rgba(0,180,216,0.35); }
+  .tag.plat { background: rgba(94,64,190,0.18); color: #a78bfa; border: 1px solid rgba(94,64,190,0.38); }
+
+  /* ---------- FLOW ---------- */
+  .flow { display: flex; align-items: stretch; gap: 0; width: 100%; }
+  .flow + .flow { margin-top: 24px; }
+  .step {
+    flex: 1; padding: 28px 22px; text-align: center;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.09);
+    position: relative;
+  }
+  .step:first-child { border-radius: 12px 0 0 12px; }
+  .step:last-child { border-radius: 0 12px 12px 0; }
+  .step .owner { font-size: 18px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; margin-bottom: 12px; }
+  .step .what { font-size: 25px; font-weight: 700; font-family: 'Red Hat Display'; margin-bottom: 10px; line-height: 1.25; }
+  .step .desc { font-size: 21px; color: var(--rh-gray-500); line-height: 1.45; }
+  .step.a { border-color: var(--party-a); background: rgba(255,255,255,0.05); }
+  .step.rh { border-color: rgba(238,0,0,0.45); background: rgba(238,0,0,0.08); }
+  .step.purple { border-color: rgba(94,64,190,0.5); background: rgba(94,64,190,0.09); }
+  .step.hl { border: 2px solid var(--rh-red); background: rgba(238,0,0,0.1); }
+  .step.hl .what { color: #ff6b6b; }
+  .own-a { color: var(--party-a); }
+  .own-b { color: var(--party-b); }
+  .own-rh { color: var(--rh-red); }
+  .own-purple { color: #a78bfa; }
+  .arrow { display: flex; align-items: center; padding: 0 10px; font-size: 32px; color: var(--rh-gray-500); }
+
+  /* ---------- PLANES ---------- */
+  .plane {
+    display: grid; grid-template-columns: 300px 1fr;
+    align-items: center; gap: 34px;
+    border-radius: 12px; padding: 24px 32px; margin-bottom: 18px;
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09);
+  }
+  .plane.cols3 { grid-template-columns: 260px 1fr 300px; padding: 17px 30px; margin-bottom: 12px; }
+  .plane .pname { font-family: 'Red Hat Display'; font-size: 32px; font-weight: 700; line-height: 1.2; }
+  .plane.cols3 .pname { font-size: 28px; }
+  .plane .pmeta { font-size: 20px; color: var(--rh-gray-500); margin-top: 8px; }
+  .plane .pbody { font-size: 24px; color: var(--rh-gray-300); line-height: 1.5; }
+  .plane.cols3 .pbody { font-size: 22px; line-height: 1.4; }
+  .plane .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .plane .via { text-align: right; }
+  .plane .via-label { font-size: 19px; color: var(--rh-gray-500); font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+  .plane .via-what { font-size: 24px; font-weight: 700; margin-top: 6px; }
+  .plane .via-note { display: block; font-size: 20px; font-weight: 500; color: var(--rh-gray-500); }
+  .plane-a { background: rgba(255,255,255,0.05); border-color: var(--party-a); }
+  .plane-b { background: rgba(255,255,255,0.05); border-color: var(--party-b); }
+  .plane-rh { background: rgba(238,0,0,0.07); border-color: rgba(238,0,0,0.3); }
+  .plane-purple { background: rgba(94,64,190,0.08); border-color: rgba(94,64,190,0.32); }
+
+  /* ---------- CHIPS ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { font-size: 19px; font-weight: 600; padding: 7px 15px; border-radius: 20px; white-space: nowrap; }
+  .chip-a { background: rgba(255,255,255,0.06); color: var(--party-a); border: 1px solid var(--party-a); }
+  .chip-b { background: rgba(255,255,255,0.06); color: var(--party-b); border: 1px solid var(--party-b); }
+  .chip-rh           { background: rgba(238,0,0,0.14);   color: #ff6b6b; border: 1px solid rgba(238,0,0,0.3); }
+  .chip-openshift    { background: rgba(0,102,204,0.15); color: #4da3ff; border: 1px solid rgba(0,102,204,0.35); }
+  .chip-openshift-ai { background: rgba(0,149,150,0.15); color: #33cccc; border: 1px solid rgba(0,149,150,0.35); }
+  .chip-aap          { background: rgba(236,122,8,0.15); color: #f5a623; border: 1px solid rgba(236,122,8,0.35); }
+  .chip-lightspeed   { background: rgba(94,64,190,0.15); color: #a78bfa; border: 1px solid rgba(94,64,190,0.35); }
+  .chip-rhai         { background: rgba(238,0,0,0.12);   color: #ff6b6b; border: 1px solid rgba(238,0,0,0.25); }
+  .chip-rhel         { background: rgba(62,134,53,0.15); color: #5cb85c; border: 1px solid rgba(62,134,53,0.35); }
+
+  /* ---------- TABLE ---------- */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: 19px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--rh-gray-500); text-align: left; padding: 10px 18px;
+    border-bottom: 2px solid rgba(255,255,255,0.15);
+  }
+  td { font-size: 22px; padding: 13px 18px; border-bottom: 1px solid rgba(255,255,255,0.07); color: var(--rh-gray-300); line-height: 1.35; }
+  td.who { font-weight: 700; color: var(--rh-white); font-size: 25px; }
+  .pill { display: inline-block; font-size: 19px; font-weight: 700; padding: 6px 14px; border-radius: 6px; }
+  .pill.ok   { background: rgba(62,134,53,0.2); color: #6ec96e; }
+  .pill.adj  { background: rgba(245,166,35,0.2); color: var(--rh-amber); }
+  .pill.warn { background: rgba(238,0,0,0.18); color: #ff6b6b; }
+
+  /* ---------- CALLOUT ---------- */
+  .callout {
+    margin-top: 22px; padding: 22px 28px; border-radius: 12px;
+    background: rgba(0,180,216,0.09); border-left: 5px solid var(--accent-fix);
+    font-size: 24px; line-height: 1.4; color: var(--rh-gray-300);
+  }
+  .callout strong { color: var(--rh-white); }
+  .callout.warn { background: rgba(245,166,35,0.09); border-left-color: var(--rh-amber); margin-top: 14px; }
+  .src { display: block; font-size: 18px; font-style: italic; color: var(--rh-gray-500); margin-top: 10px; }
+
+  /* ---------- QUESTIONS ---------- */
+  .qrow { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 13px;
+          background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09);
+          border-radius: 10px; padding: 17px 24px; }
+  .qnum { font-family: 'Red Hat Display'; font-size: 34px; font-weight: 900; color: var(--party-a); min-width: 46px; line-height: 1.1; }
+  .qtext { font-size: 23px; line-height: 1.38; }
+  .qwho { font-size: 19px; color: var(--rh-gray-500); margin-top: 6px; font-weight: 600; letter-spacing: 0.6px; }
+
+  /* ---------- INTERNAL BANNER ---------- */
+  .conf {
+    position: absolute; bottom: 28px; left: 44px;
+    font-size: 18px; font-weight: 700; letter-spacing: 1.2px;
+    color: var(--rh-amber); opacity: 0.85;
+  }
+</style>
+<style id="parties">
+  /* The colours of the parties on this deck. Change the values only. */
+  :root {
+    --party-a: #FF6B35;
+    --party-b: #0F62FE;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LAYOUT: TITLE ===== -->
+<div class="slide slide-title" id="s1">
+  <div class="logo-row">
+    <span class="badge a">{{PARTY_A}}</span><span class="plus">+</span>
+    <span class="badge rh">RED HAT</span>
+  </div>
+  <h1>{{THESIS_TITLE}}</h1>
+  <div class="sub" style="max-width:1250px;margin:22px auto 0;">{{THESIS_LINE_1}}<br>{{THESIS_LINE_2}}</div>
+  <div class="footnote">{{FOR_WHOM}} · Red Hat · {{MONTH_YEAR}}</div>
+  <!-- Internal decks only: -->
+  <div class="classification">RED HAT INTERNAL — NOT FOR EXTERNAL DISTRIBUTION</div>
+  <div class="classification-note">{{WHY_INTERNAL}}</div>
+  <div class="slide-number">1 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: THE PROBLEM IN ONE SLIDE ===== -->
+<div class="slide alt" id="s2">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">The problem in one slide</div>
+      <h1>{{PROBLEM_HEADLINE}}</h1>
+      <div class="sub">{{PROBLEM_SUB}}</div>
+    </div>
+    <div class="grid2">
+      <div class="card a">
+        <span class="tag ok">Has an owner</span>
+        <h3>{{OWNED_HALF}}</h3>
+        <p>{{OWNED_HALF_DETAIL}}</p>
+        <p><strong>Owner: {{OWNER}}</strong></p>
+      </div>
+      <div class="card rh">
+        <span class="tag gap">No owner today</span>
+        <h3>{{UNOWNED_HALF}}</h3>
+        <p>{{UNOWNED_HALF_DETAIL}}</p>
+        <p><strong>Owner: nobody today.</strong></p>
+      </div>
+    </div>
+    <div class="callout"><strong>{{THEIR_OWN_WORDS_LEAD}}</strong> {{THEIR_OWN_WORDS_QUOTE_AND_SOURCE}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">2 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: WHERE EVERYTHING SITS (PLANES) ===== -->
+<div class="slide" id="s3">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Where everything sits</div>
+      <h1>{{PLANES_HEADLINE}}</h1>
+      <div class="sub">{{PLANES_SUB}}</div>
+    </div>
+    <div class="plane plane-b">
+      <div><div class="pname">{{PLANE_1}}</div><div class="pmeta">{{PLANE_1_VERBS}}</div></div>
+      <div><div class="pbody">{{PLANE_1_BODY}}</div><div class="chips"><span class="chip chip-b">{{PRODUCT}}</span></div></div>
+    </div>
+    <div class="plane plane-a">
+      <div><div class="pname">{{PLANE_2}}</div><div class="pmeta">{{PLANE_2_VERBS}}</div></div>
+      <div><div class="pbody">{{PLANE_2_BODY}}</div><div class="chips"><span class="chip chip-a">{{PRODUCT}}</span></div></div>
+    </div>
+    <div class="plane plane-rh">
+      <div><div class="pname">{{PLANE_3}}</div><div class="pmeta">{{PLANE_3_VERBS}}</div></div>
+      <div><div class="pbody">{{PLANE_3_BODY}}</div><div class="chips"><span class="chip chip-rhel">RHEL</span><span class="chip chip-openshift">OpenShift</span></div></div>
+    </div>
+    <div class="callout"><strong>{{NO_OVERLAP_LEAD}}</strong> {{NO_OVERLAP_DETAIL}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">3 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: WHAT WE BRING (FOUR CARDS) ===== -->
+<div class="slide alt" id="s4">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Breaking it down</div>
+      <h1>{{OFFER_HEADLINE}}</h1>
+      <div class="sub">{{OFFER_SUB}}</div>
+    </div>
+    <div class="grid4">
+      <div class="card"><h3>{{POINT_1}}</h3><p>{{POINT_1_DETAIL}}</p></div>
+      <div class="card"><h3>{{POINT_2}}</h3><p>{{POINT_2_DETAIL}}</p></div>
+      <div class="card"><h3>{{POINT_3}}</h3><p>{{POINT_3_DETAIL}}</p></div>
+      <div class="card"><h3>{{POINT_4}}</h3><p>{{POINT_4_DETAIL}}</p></div>
+    </div>
+    <div class="callout"><strong>{{PROOF_LEAD}}</strong> {{PROOF_DETAIL_WITH_NUMBERS}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">4 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: HOW IT WORKS (FLOW) ===== -->
+<div class="slide" id="s5">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">{{MECHANISM_KICKER}}</div>
+      <h1>{{MECHANISM_HEADLINE}}</h1>
+      <div class="sub">{{MECHANISM_SUB}}</div>
+    </div>
+    <div class="flow">
+      <div class="step"><div class="owner own-a">{{WHO_1}}</div><div class="what">{{DOES_1}}</div><div class="desc">{{DETAIL_1}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step rh"><div class="owner own-rh">{{WHO_2}}</div><div class="what">{{DOES_2}}</div><div class="desc">{{DETAIL_2}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step purple"><div class="owner own-purple">{{WHO_3}}</div><div class="what">{{DOES_3}}</div><div class="desc">{{DETAIL_3}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step purple"><div class="owner own-purple">{{WHO_4}}</div><div class="what">{{DOES_4}}</div><div class="desc">{{DETAIL_4}}</div></div>
+    </div>
+    <div class="callout"><strong>{{MECHANISM_POINT_LEAD}}</strong> {{MECHANISM_POINT_DETAIL}}</div>
+    <div class="callout warn"><strong>{{CAVEAT_LEAD}}</strong> {{CAVEAT_DETAIL}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">5 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: THE CONNECTION THAT ALREADY EXISTS (EVIDENCE) ===== -->
+<div class="slide" id="s6">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">The connection that already exists</div>
+      <h1>{{EVIDENCE_HEADLINE}}</h1>
+      <div class="sub">{{EVIDENCE_SUB}}</div>
+    </div>
+    <div class="grid2">
+      <div class="card teal">
+        <h3>{{EVIDENCE_1}}</h3>
+        <div class="chips" style="margin:14px 0 16px;"><span class="chip chip-openshift-ai">{{NAME}}</span></div>
+        <p>{{EVIDENCE_1_DETAIL}}</p>
+      </div>
+      <div class="card purple">
+        <h3>{{EVIDENCE_2}}</h3>
+        <div class="chips" style="margin:14px 0 16px;"><span class="chip chip-lightspeed">{{NAME}}</span></div>
+        <p>{{EVIDENCE_2_DETAIL}}</p>
+      </div>
+    </div>
+    <div class="callout"><strong>{{EVIDENCE_POINT_LEAD}}</strong> {{EVIDENCE_POINT_DETAIL}}
+      <span class="src">Sources: {{SOURCES_WITH_DATES}}</span></div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">6 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: A CONNECTION, NOT A NEW BUILD (TWO FLOWS) ===== -->
+<div class="slide alt" id="s7">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Why this is a connection, not a new build</div>
+      <h1>{{PRECEDENT_HEADLINE}}</h1>
+      <div class="sub">{{PRECEDENT_SUB}}</div>
+    </div>
+    <div style="margin-bottom:26px;">
+      <div class="group-label">Established today</div>
+      <div class="flow">
+        <div class="step rh"><div class="owner own-rh">{{WHO}}</div><div class="what">{{EXISTS_1}}</div><div class="desc">{{DETAIL}}</div></div>
+        <div class="arrow">+</div>
+        <div class="step purple"><div class="owner own-purple">{{WHO}}</div><div class="what">{{EXISTS_2}}</div><div class="desc">{{DETAIL}}</div></div>
+        <div class="arrow">+</div>
+        <div class="step a"><div class="owner own-a">{{WHO}}</div><div class="what">{{EXISTS_3}}</div><div class="desc">{{DETAIL}}</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="group-label a">What we are proposing</div>
+      <div class="flow">
+        <div class="step a"><div class="owner own-a">{{WHO}}</div><div class="what">{{PROPOSED_1}}</div><div class="desc">{{DETAIL}}</div></div>
+        <div class="arrow">›</div>
+        <div class="step a"><div class="owner own-a">{{WHO}}</div><div class="what">{{PROPOSED_2}}</div><div class="desc">{{DETAIL}}</div></div>
+        <div class="arrow">›</div>
+        <div class="step rh"><div class="owner own-rh">{{WHO}}</div><div class="what">{{PROPOSED_3}}</div><div class="desc">{{DETAIL}}</div></div>
+      </div>
+    </div>
+    <div class="callout"><strong>Nothing here has to be invented.</strong> {{WHAT_IS_MISSING_IS_ONLY_THE_CONNECTOR}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">7 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: THE ASK (ONE NEW STEP) ===== -->
+<div class="slide" id="s8">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">The ask</div>
+      <h1>One new step in a process that already exists</h1>
+      <div class="sub">{{THEIR_PROCESS_NAMED}}, with the only change we are proposing.</div>
+    </div>
+    <div class="flow">
+      <div class="step"><div class="owner own-b">01</div><div class="what">{{STAGE}}</div><div class="desc">{{DETAIL}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><div class="owner own-b">02</div><div class="what">{{STAGE}}</div><div class="desc">{{DETAIL}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step hl"><div class="owner own-rh">02b · PROPOSED</div><div class="what">{{THE_NEW_STEP}}</div><div class="desc">{{WHAT_CHANGES}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><div class="owner own-b">03</div><div class="what">{{STAGE}}</div><div class="desc">{{DETAIL}}</div></div>
+    </div>
+    <div class="callout"><strong>That is the whole ask.</strong> {{WHAT_DOES_NOT_CHANGE}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">8 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: COMMERCIALLY (WHO TRANSACTS WHAT) ===== -->
+<div class="slide alt" id="s9">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Commercially</div>
+      <h1>{{LAYERS_HEADLINE}}</h1>
+      <div class="sub">Nobody gives up a line of revenue. {{WHAT_RED_HAT_ADDS}}</div>
+    </div>
+    <div class="plane cols3 plane-a">
+      <div><div class="pname">1 · {{LAYER}}</div><div class="pmeta">{{PARTY}}</div></div>
+      <div><div class="pbody">{{WHAT_THEY_DELIVER}}</div></div>
+      <div class="via"><div class="via-label">Transacted via</div><div class="via-what own-a">{{VEHICLE}}<span class="via-note">{{PAPER}}</span></div></div>
+    </div>
+    <div class="plane cols3 plane-rh">
+      <div><div class="pname">2 · {{LAYER}}</div><div class="pmeta">Red Hat</div></div>
+      <div><div class="pbody">{{WHAT_WE_DELIVER}}</div></div>
+      <div class="via"><div class="via-label">Transacted via</div><div class="via-what" style="color:#ff6b6b;">{{VEHICLE}}<span class="via-note">Red Hat paper</span></div></div>
+    </div>
+    <div class="plane cols3 plane-purple">
+      <div><div class="pname">3 · {{LAYER}}</div><div class="pmeta">Red Hat</div></div>
+      <div><div class="pbody">{{WHAT_WE_DELIVER}}</div></div>
+      <div class="via"><div class="via-label">Transacted via</div><div class="via-what own-purple">{{VEHICLE}}<span class="via-note">Red Hat paper</span></div></div>
+    </div>
+    <div class="callout"><strong>What each party gains.</strong> {{GAIN_PER_PARTY}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">9 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: START WITH A TEST ===== -->
+<div class="slide" id="s10">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Proposed next step</div>
+      <h1>{{TEST_HEADLINE}}</h1>
+      <div class="sub">Before anyone commits to a joint motion, let us produce a number.</div>
+    </div>
+    <div class="flow" style="margin-bottom:22px;">
+      <div class="step"><div class="owner own-b">Step 1</div><div class="what">{{STEP}}</div><div class="desc">{{DETAIL}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><div class="owner own-a">Step 2</div><div class="what">{{STEP}}</div><div class="desc">{{DETAIL}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step rh"><div class="owner own-rh">Step 3</div><div class="what">{{STEP}}</div><div class="desc">{{DETAIL}}</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><div class="owner own-rh">Step 4</div><div class="what">{{STEP}}</div><div class="desc">One number: {{THE_NUMBER}}</div></div>
+    </div>
+    <div class="grid3">
+      <div class="card rh"><h3>What we measure</h3><ul><li>{{MEASURE}}</li><li>{{MEASURE}}</li></ul></div>
+      <div class="card b"><h3>What we would need</h3><ul><li>{{NEED}}</li><li>{{NEED}}</li></ul></div>
+      <div class="card a"><h3>Why start here</h3><ul><li>{{REASON}}</li><li>Answers the question with evidence, in weeks</li></ul></div>
+    </div>
+    <div class="callout"><strong>If {{THE_NUMBER_IS_HIGH}},</strong> {{WHAT_FOLLOWS}} <strong>If it is low,</strong> {{WHAT_WE_LEARN}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">10 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: QUESTIONS FOR THE ROOM (INTERNAL) ===== -->
+<div class="slide alt" id="s11">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">Before we pitch</div>
+      <h1>Questions we need answered in the room</h1>
+      <div class="sub">{{WHY_THESE_QUESTIONS}}</div>
+    </div>
+    <div class="qrow"><div class="qnum">1</div><div><div class="qtext">{{QUESTION}}</div><div class="qwho">Ask: {{WHO_TO_ASK}}</div></div></div>
+    <div class="qrow"><div class="qnum">2</div><div><div class="qtext">{{QUESTION}}</div><div class="qwho">Ask: {{WHO_TO_ASK}}</div></div></div>
+    <div class="qrow"><div class="qnum">3</div><div><div class="qtext">{{QUESTION}}</div><div class="qwho">Ask: {{WHO_TO_ASK}}</div></div></div>
+    <div class="callout warn"><strong>What we do not know.</strong> {{UNKNOWNS}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">11 / 12</div>
+</div>
+
+<!-- ===== LAYOUT: WHO OWNS WHAT (TABLE) ===== -->
+<div class="slide" id="s12">
+  <div class="wrap">
+    <div class="head">
+      <div class="kicker">{{TABLE_KICKER}}</div>
+      <h1>{{TABLE_HEADLINE}}</h1>
+      <div class="sub">{{TABLE_SUB}}</div>
+    </div>
+    <table>
+      <tr><th>{{COLUMN}}</th><th>{{COLUMN}}</th><th>{{COLUMN}}</th><th>Status</th></tr>
+      <tr><td class="who">{{ROW}}</td><td>{{CELL}}</td><td>{{CELL}}</td><td><span class="pill ok">{{CONFIRMED}}</span></td></tr>
+      <tr><td class="who">{{ROW}}</td><td>{{CELL}}</td><td>{{CELL}}</td><td><span class="pill adj">{{PARTIAL}}</span></td></tr>
+      <tr><td class="who">{{ROW}}</td><td>{{CELL}}</td><td>{{CELL}}</td><td><span class="pill warn">{{GAP}}</span></td></tr>
+    </table>
+    <div class="callout"><strong>{{TABLE_POINT_LEAD}}</strong> {{TABLE_POINT_DETAIL}}</div>
+  </div>
+  <div class="brand-strip"><span class="brand-a">{{PARTY_A}}</span><span class="brand-div">·</span><span class="brand-rh">RED HAT</span></div>
+  <div class="conf">RED HAT INTERNAL</div>
+  <div class="slide-number">12 / 12</div>
+</div>
+
+<script>
+  // Marks slides whose content does not fit, after the fonts have loaded, so a
+  // headless render (chrome --dump-dom) can be checked. Changes nothing visible.
+  document.fonts.ready.then(function () {
+    document.querySelectorAll('.slide').forEach(function (s) {
+      var over = s.scrollHeight - s.clientHeight;
+      if (over > 1) s.setAttribute('data-overflow', String(over));
+      var w = s.querySelector('.wrap');
+      if (w) {
+        var sb = s.getBoundingClientRect(), wb = w.getBoundingClientRect();
+        if (wb.top - sb.top < 60 || sb.bottom - wb.bottom < 52) s.setAttribute('data-tight', 'true');
+      }
+    });
+    document.body.setAttribute('data-checked', 'true');
+  });
+</script>
+</body>
+</html>

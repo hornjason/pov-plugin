@@ -3,7 +3,7 @@ doc-type: project-state
 status: in-progress
 owner: jason
 updated: 2026-12-02
-stop-point: 2026-12-02 — standalone mode BUILT on feat/21-standalone-mode (#21): SKILL.md "Standalone mode" S1-S6, skills/pov/references/research-prompts.md (the dashboard's generic research prompts), scripts/sandbox.sh (fresh install, empty config, no dashboard, every run). Sandbox: first run 11/12 (the 12th a bug in the check, fixed), second run 12/12 PASS; both produced a real one-page POV from the shipped template. #14 resolved in the tree by regenerating the spec from the same upstream version with the name redacted; history kept by Jason's call. STANDALONE-SPEC SCs stay unticked: Jason deferred the test-per-SC work (2026-12-02). Not Jason's and open: upstream specs/pov-spec.md had SC-18 and SC-32 rewritten by the rungate scaffold into file-exists checks, so re-syncing to upstream HEAD reds two conformity cases; spec-drift stays red until upstream is fixed (finding on the #21 PR; the dashboard issue was refused by the filing cap and is not filed). Remaining: evals suite, HTTPS clone path, two renders compared by eye, /pov/publish never called. Open: #11, #16.
+stop-point: 2026-12-02 (later) — second format BUILT on feat/closing-the-loop-decks: the long-form POV (closing-the-loop decks, internal and external, dark Red Hat slides as HTML, PNG, PDF and PowerPoint), ADR-002. The existing format is now called the one-page POV (Jason). Sandbox --format deck: Northwind 22/22, CrowdStrike replication 22/22 after a check fix; both reports "not ready to send" with exact fixes, by design. Earlier the same day: standalone mode shipped in #22 (0.2.0). Not Jason's and open: upstream pov-spec SC-18/SC-32 scaffold rewrite blocks re-sync (comment on #22). Remaining: evals suite, HTTPS clone path, /pov/publish never called, deck format has no deterministic grader. Open: #11, #16.
 ---
 
 # pov-plugin — Project State
@@ -25,6 +25,28 @@ session did not write to it, not because a job failed.
 renderer and the write-up — lives under `~/Projects/POV/runs/`, which is **not a git
 repo**. Nothing backs it up and nothing points at it except this paragraph. If that
 directory is lost, claim 2 below becomes unevidenced.
+
+## Current State (2026-12-02, later): the long-form POV
+
+**Two formats now.** The one-page POV (the page that goes in an email) and the
+long-form POV: closing-the-loop decks, an internal one for the account team and
+an external one for the account, built from `templates/deck.html.tmpl` (the dark
+Red Hat design the partner decks used) and rendered to HTML, 5760 x 3240 PNGs, a
+PDF and PowerPoint. Method `skills/pov/references/closing-the-loop.md`; procedure
+`skills/pov/references/deck-format.md`; decision ADR-002.
+
+**There was no shared template before.** The look started in a local Agentic AI
+deck project and was copied by hand into each later project; this template is
+now the single source.
+
+**Sandbox runs, `--format deck`:**
+
+| run | material | checks | reviewer, final pass |
+|---|---|---|---|
+| Northwind (fictional) | `test/fixtures/standalone/northwind-notes.md` | 22 / 22 | 1 of 8 fails (one factual drift) |
+| a partner replication | the original engagement's notes only, not its decks | 20 / 22, then 22 / 22 after the stylesheet-check fix (f70935c) | 5 of 8 fail, with exact text changes |
+
+The replication's output stays beside the original engagement, outside this repo.
 
 ## Current State (2026-12-02): standalone mode built
 

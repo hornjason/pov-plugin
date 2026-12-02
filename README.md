@@ -69,6 +69,23 @@ Two limits, said up front:
   deterministic code; standalone checks are shell arithmetic plus a model reviewer.
   Criteria with no standalone instrument are reported as unmeasured, never as passes.
 
+### Long-form POV: closing-the-loop decks
+
+The default output is the **one-page POV**, the page you attach to an email. For a
+meeting, or a partner or multi-party argument, ask for the **long-form POV**:
+
+```
+build a long-form POV for Acme Corp using ~/accounts/acme/
+```
+
+It writes a claims ledger and a narrative first, then two decks on one spine, an
+**internal** one for the account team and an **external** one for the account, from
+one shipped deck template (`templates/deck.html.tmpl`). Each deck comes out as HTML,
+one 5760 x 3240 PNG per slide, a PDF, and a PowerPoint file you can upload to Google
+Slides. The method is in `skills/pov/references/closing-the-loop.md`. PowerPoint needs
+`python-pptx` (`python3 -m pip install --user python-pptx`); without it you still get
+the HTML, PNGs and PDF.
+
 ## Requirements
 
 **Works best with the dashboard; works without it if you bring your own notes.**
@@ -137,6 +154,10 @@ else, including the whole stylesheet, is yours to change.
 | `skills/pov/references/humanization.md` | AI-tell checklist, run before any draft ships |
 | `skills/pov/references/research-prompts.md` | Generic account-research prompts for standalone mode |
 | `templates/one-pager.html.tmpl` | The one-pager template, used in both modes |
+| `templates/deck.html.tmpl` | The deck template: design system and twelve slide layouts |
+| `skills/pov/references/closing-the-loop.md` | The deck method: the loop, the claims ledger, two decks |
+| `skills/pov/references/deck-format.md` | The deck procedure, with every render and check command |
+| `skills/pov/references/slide-spec.md` | Slide sizes, colours and the quality check |
 | `specs/STANDALONE-SPEC.md` | What standalone mode must do |
 | `examples/northwind-logistics/` | A complete worked example, fictional company |
 
@@ -147,6 +168,13 @@ Nothing in it runs on install, and a test asserts that stays true — so you can
 whole thing before you trust it. Standalone mode's checks are shell commands written out
 in `SKILL.md`, run by your own session where you can see them. The two files under
 `scripts/` are development tools that nothing runs for you.
+
+The long-form POV adds two things that run, and only when you ask for one: a
+six-line script inside `templates/deck.html.tmpl` that marks slides whose content
+does not fit (it runs in the headless browser rendering the deck), and a short
+`python-pptx` script written out in `skills/pov/references/deck-format.md` that your
+session runs to assemble the PowerPoint file. Both are in plain sight. ADR-002 has the
+reasoning.
 
 ## Privacy
 
@@ -171,6 +199,7 @@ checks for repo structure and spec drift.
 scripts/sandbox.sh                                   # this checkout, fictional notes
 scripts/sandbox.sh --material ~/accounts/acme/ --customer "Acme Corp"
 scripts/sandbox.sh --source hornjason/pov-plugin     # what GitHub serves today
+scripts/sandbox.sh --format deck                     # the long-form POV (decks) instead of the one-pager
 ```
 
 Every run starts from nothing: a new temporary folder, an empty Claude Code config (no

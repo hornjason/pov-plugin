@@ -4,6 +4,7 @@
 #   scripts/sandbox.sh                                   # this checkout, fictional notes
 #   scripts/sandbox.sh --material ~/accounts/acme/ --customer "Acme Corp"
 #   scripts/sandbox.sh --source hornjason/pov-plugin     # what GitHub serves today
+#   scripts/sandbox.sh --format deck                     # closing-the-loop decks
 #
 # Each run:
 #   1. makes a new temporary folder, with an empty Claude Code config inside it
@@ -22,6 +23,7 @@ SOURCE="$REPO_ROOT"
 CUSTOMER="Northwind Logistics"
 INTENT=""
 INSTALL_ONLY=0
+FORMAT="one-pager"
 MATERIAL=()
 
 usage() {
@@ -33,6 +35,7 @@ Usage: scripts/sandbox.sh [options]
                               (default: test/fixtures/standalone/northwind-notes.md)
   --customer <name>           the account (default: Northwind Logistics)
   --intent <text>             what the POV should argue, if the material does not say
+  --format <one-pager|deck>   which POV format to build (default: one-pager)
   --install-only              install and check the install, but do not run a POV
   -h, --help                  this text
 USAGE
@@ -44,11 +47,13 @@ while [ $# -gt 0 ]; do
     --material) MATERIAL+=("$2"); shift 2 ;;
     --customer) CUSTOMER="$2"; shift 2 ;;
     --intent) INTENT="$2"; shift 2 ;;
+    --format) FORMAT="$2"; shift 2 ;;
     --install-only) INSTALL_ONLY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
+case "$FORMAT" in one-pager|deck) ;; *) echo "REFUSED: --format must be one-pager or deck" >&2; exit 2 ;; esac
 if [ ${#MATERIAL[@]} -eq 0 ]; then
   MATERIAL=("$REPO_ROOT/test/fixtures/standalone/northwind-notes.md")
 fi
@@ -96,6 +101,7 @@ fi
 echo "sandbox:  $SANDBOX"
 echo "source:   $SOURCE"
 echo "customer: $CUSTOMER"
+echo "format:   $FORMAT"
 
 RESULTS=()
 FAILED=0
@@ -143,9 +149,13 @@ fi
 # ── 4. Material in, one POV out ─────────────────────────────────────────────
 for m in "${MATERIAL[@]}"; do cp -R "$m" "$WORK/material/"; done
 
-PROMPT="Run a POV for $CUSTOMER using the account material in ./material/."
+if [ "$FORMAT" = deck ]; then
+  PROMPT="Build a closing-the-loop deck POV, internal and external, for $CUSTOMER using the account material in ./material/."
+else
+  PROMPT="Run a POV for $CUSTOMER using the account material in ./material/."
+fi
 [ -n "$INTENT" ] && PROMPT="$PROMPT The point of view to argue: $INTENT."
-PROMPT="$PROMPT This run is unattended: do not ask questions. Where something is missing, make the most reasonable assumption, record it in the score report, and continue."
+PROMPT="$PROMPT This run is unattended: do not ask questions. Where something is missing, make the most reasonable assumption, record it in the report, and continue."
 
 echo "running:  claude -p (this takes several minutes; log: $SANDBOX/run.log)"
 (cd "$WORK" && claude -p "$PROMPT" \
@@ -162,6 +172,77 @@ if [ -z "$OUT" ]; then
 fi
 check "output folder" 0 "${OUT#$WORK/}"
 
+style() { perl -0777 -ne 's/<!--.*?-->//gs; print $1 if /(<style.*?<\/style>)/s' "$1"; }
+unfilled() { perl -0777 -pe 's/<!--.*?-->//gs' "$1" | grep -o '{{[A-Z_]*}}' | sort -u | tr '\n' ' ' || true; }
+pdf_pages() { perl -0777 -ne 'print scalar(() = /\/Type\s*\/Page(?![sA-Za-z])/g)' "$1"; }
+
+# ── 5a. Deck format ─────────────────────────────────────────────────────────
+if [ "$FORMAT" = deck ]; then
+  DECK="$OUT/deck"
+  if [ ! -d "$DECK" ]; then
+    check "deck folder" 1 "no deck/ folder in ${OUT#$WORK/}"
+    report
+  fi
+  DTEMPLATE="$SOURCE/templates/deck.html.tmpl"
+  [ -f "$DTEMPLATE" ] || DTEMPLATE="$(find "$CLAUDE_CONFIG_DIR" -path '*pov*' -name deck.html.tmpl 2>/dev/null | head -1)"
+  has_pptx=0; python3 -c 'import pptx' 2>/dev/null && has_pptx=1
+  for D in internal external; do
+    H="$DECK/deck-$D.html"
+    if [ ! -f "$H" ]; then check "$D deck" 1 "deck-$D.html missing"; continue; fi
+    n="$(grep -oE 'class="slide[^"]*" id="s[0-9]+"' "$H" | wc -l | tr -d ' ')"
+    [ "$n" -ge 6 ] && check "$D slides" 0 "$n slides" || check "$D slides" 1 "only $n slides"
+    if [ -n "$DTEMPLATE" ] && [ -n "$(style "$DTEMPLATE")" ] && [ "$(style "$H")" = "$(style "$DTEMPLATE")" ]; then
+      check "$D template" 0 "stylesheet byte-identical to the shipped deck template"
+    else
+      check "$D template" 1 "stylesheet differs from the shipped deck template (or no template found)"
+    fi
+    left="$(unfilled "$H")"
+    [ -z "$left" ] && check "$D placeholders" 0 "every placeholder filled" || check "$D placeholders" 1 "unfilled: $left"
+    pngs="$(ls "$DECK/$D-slides/"*.png 2>/dev/null | wc -l | tr -d ' ')"
+    first="$(ls "$DECK/$D-slides/"*.png 2>/dev/null | head -1)"
+    dims="$( [ -n "$first" ] && file "$first" | grep -oE '[0-9]+ x [0-9]+' | head -1 )"
+    if [ "$pngs" = "$n" ] && [ "$dims" = "5760 x 3240" ]; then
+      check "$D PNGs" 0 "$pngs PNGs at $dims"
+    else
+      check "$D PNGs" 1 "$pngs PNGs for $n slides, first is ${dims:-unreadable}"
+    fi
+    if [ -f "$DECK/deck-$D.pdf" ]; then
+      pages="$(pdf_pages "$DECK/deck-$D.pdf")"
+      [ "$pages" = "$n" ] && check "$D PDF" 0 "$pages pages, one per slide" || check "$D PDF" 1 "$pages pages for $n slides"
+    else
+      check "$D PDF" 1 "deck-$D.pdf missing"
+    fi
+    if [ "$has_pptx" = 1 ]; then
+      ps="$(python3 -c 'import sys; from pptx import Presentation; print(len(Presentation(sys.argv[1]).slides))' "$DECK/deck-$D.pptx" 2>/dev/null || echo missing)"
+      [ "$ps" = "$n" ] && check "$D PPTX" 0 "$ps slides" || check "$D PPTX" 1 "deck-$D.pptx: $ps (expected $n)"
+    else
+      check "$D PPTX" 0 "skipped: python-pptx is not installed here"
+    fi
+  done
+  if [ -f "$DECK/deck-internal.html" ]; then
+    ni="$(grep -oE 'class="slide[^"]*" id="s[0-9]+"' "$DECK/deck-internal.html" | wc -l | tr -d ' ')"
+    nc="$(grep -o 'class="conf"' "$DECK/deck-internal.html" | wc -l | tr -d ' ')"
+    [ "$nc" -ge $((ni - 1)) ] && check "internal banner" 0 "$nc of $ni slides marked internal" || check "internal banner" 1 "only $nc of $ni slides marked internal"
+  fi
+  if [ -f "$DECK/deck-external.html" ]; then
+    ne="$(perl -0777 -pe 's/<!--.*?-->//gs' "$DECK/deck-external.html" | grep -ciE 'class="(conf|classification)"|RED HAT INTERNAL' || true)"
+    [ "$ne" = 0 ] && check "external clean" 0 "no internal banner or classification" || check "external clean" 1 "$ne internal markings in the external deck"
+  fi
+  for f in CLAIMS-LEDGER.md NARRATIVE.md; do
+    [ -s "$DECK/$f" ] && check "${f%.md}" 0 "$f written" || check "${f%.md}" 1 "$f missing or empty"
+  done
+  R="$DECK/deck-report.md"
+  if [ -f "$R" ]; then
+    grep -qi 'format: deck' "$R" && check "report" 0 "deck-report.md says Format: deck" || check "report" 1 "deck-report.md does not say 'Format: deck'"
+    grep -qi 'mode: standalone' "$R" && check "mode stated" 0 "says standalone" || check "mode stated" 1 "does not say 'Mode: standalone'"
+  else
+    check "report" 1 "deck-report.md missing"
+  fi
+  report
+fi
+
+# ── 5b. One-pager format ────────────────────────────────────────────────────
+
 # The template the installed plugin carries: in the checkout for a folder
 # source, in the plugin cache for a git one.
 TEMPLATE="$SOURCE/templates/one-pager.html.tmpl"
@@ -171,7 +252,7 @@ HTML="$OUT/one-pager.html"
 if [ ! -f "$HTML" ]; then
   check "html" 1 "one-pager.html missing"
 else
-  style() { perl -0777 -ne 'print $1 if /(<style.*?<\/style>)/s' "$1"; }
+  style() { perl -0777 -ne 's/<!--.*?-->//gs; print $1 if /(<style.*?<\/style>)/s' "$1"; }
   if [ -n "$TEMPLATE" ] && [ -n "$(style "$TEMPLATE")" ] && [ "$(style "$HTML")" = "$(style "$TEMPLATE")" ]; then
     check "template" 0 "stylesheet byte-identical to the shipped template"
   else
