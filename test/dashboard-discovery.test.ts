@@ -130,7 +130,12 @@ describe("Dashboard discovery is stated consistently", () => {
     expect(explicit.length).toBeGreaterThan(40);
     // The failure mode this forbids: an explicit URL that does not answer,
     // followed by a silent probe that finds the test dashboard instead.
-    expect(explicit.toLowerCase()).toContain("refusal");
+    // Matched on that property, not on the word "refusal": since standalone
+    // mode (ADR-001) a dead explicit URL leads to "None", which may be a
+    // standalone run rather than a refusal, but never to a probe.
+    // Whitespace collapsed first: prose re-wrapped at a different column is the
+    // same instruction, and a line break must not read as its absence.
+    expect(explicit.toLowerCase().replace(/\s+/g, " ")).toContain("do not fall back to discovery");
   });
 
   test("DISC-6: the README tells the reader the same thing as the skill", () => {

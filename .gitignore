@@ -37,3 +37,8 @@ build/
 *.p12
 *.pfx
 .secret*
+
+# Standalone-mode output is a real customer's POV. It never belongs in this repo.
+pov-out/
+# Local worktrees for parallel sessions.
+.claude/worktrees/

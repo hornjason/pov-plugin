@@ -41,12 +41,41 @@ run a POV for Northwind Logistics
 ```
 
 The skill reads the spec, pulls intelligence from your dashboard, builds a convergence
-thesis, generates the one-pager and per-persona emails, self-reviews against the quality
-gates, and publishes back to the customer's folder.
+thesis, writes the one-pager and per-persona emails, has the dashboard grade them, and
+publishes back to the customer's folder.
+
+### Without a dashboard
+
+Point it at what you know about the account:
+
+```
+run a POV for Northwind Logistics using ~/accounts/northwind/ and this call summary
+```
+
+With no dashboard reachable, the skill switches to **standalone mode**. It reads your
+material (files, folders, pasted notes), builds foundational intelligence with web
+search using the same generic research prompts the dashboard uses
+(`skills/pov/references/research-prompts.md`), and layers your material on top; where
+the two disagree, your material wins. It writes the POV through the same shipped
+template, renders a one-page PDF, and checks the result: shell commands for the
+arithmetic criteria and a separate reviewer agent for the judgment ones. Everything
+lands in `pov-out/<customer>/` on your machine. Nothing is published.
+
+Two limits, said up front:
+
+- **Your material is required.** Public research alone is a refusal, because a POV built
+  only from public research is the generic outreach the spec exists to prevent.
+- **A standalone score is not comparable to a dashboard score.** The dashboard's gate is
+  deterministic code; standalone checks are shell arithmetic plus a model reviewer.
+  Criteria with no standalone instrument are reported as unmeasured, never as passes.
 
 ## Requirements
 
-A dashboard running locally that exposes the account intelligence API. The skill
+**Works best with the dashboard; works without it if you bring your own notes.**
+Standalone mode needs headless Chrome (or Chromium) and `perl`, which macOS and most
+Linux installs already have.
+
+With the dashboard: it has to be running locally and expose the account intelligence API. The skill
 looks for it on port `7777`, then on `7776` (the test instance), trying
 `localhost`, `127.0.0.1` and `host.docker.internal` for each. Set
 `POV_DASHBOARD_URL` to skip discovery entirely and point it somewhere else —
@@ -54,9 +83,8 @@ when that is set it is used as given, with no probing and no fallback. The
 endpoints used are listed in
 [`skills/pov/references/dashboard-api.md`](skills/pov/references/dashboard-api.md).
 
-If no dashboard is reachable the skill stops and lists every URL it tried. There is
-no degraded mode — a POV built from public research alone is exactly the generic
-outreach the spec exists to prevent.
+If no dashboard is reachable the skill lists every URL it tried, then switches to
+standalone mode if you gave it material, or stops and asks for some if you did not.
 
 If **more than one** is reachable it asks which, and will not choose for you. Both
 instances answer the health check identically and test data is indistinguishable from
@@ -107,13 +135,18 @@ else, including the whole stylesheet, is yours to change.
 | `skills/pov/SKILL.md` | The skill |
 | `skills/pov/references/dashboard-api.md` | Endpoints the skill consumes |
 | `skills/pov/references/humanization.md` | AI-tell checklist, run before any draft ships |
+| `skills/pov/references/research-prompts.md` | Generic account-research prompts for standalone mode |
+| `templates/one-pager.html.tmpl` | The one-pager template, used in both modes |
+| `specs/STANDALONE-SPEC.md` | What standalone mode must do |
 | `examples/northwind-logistics/` | A complete worked example, fictional company |
 
 ## No executable surface
 
 This plugin ships documentation and a skill. No hooks, no MCP servers, no `bin/`.
 Nothing in it runs on install, and a test asserts that stays true — so you can read the
-whole thing before you trust it.
+whole thing before you trust it. Standalone mode's checks are shell commands written out
+in `SKILL.md`, run by your own session where you can see them. The two files under
+`scripts/` are development tools that nothing runs for you.
 
 ## Privacy
 
@@ -131,3 +164,19 @@ bun test
 
 Two suites run: a portable one with no external dependency, and rungate's conformity
 checks for repo structure and spec drift.
+
+### Test it the way a colleague gets it
+
+```bash
+scripts/sandbox.sh                                   # this checkout, fictional notes
+scripts/sandbox.sh --material ~/accounts/acme/ --customer "Acme Corp"
+scripts/sandbox.sh --source hornjason/pov-plugin     # what GitHub serves today
+```
+
+Every run starts from nothing: a new temporary folder, an empty Claude Code config (no
+plugins, settings, memory or skills of yours), and no dashboard (it points the skill at an
+address nothing answers on). It installs the plugin from the marketplace the way a
+colleague would, runs one POV in standalone mode from the material you name, and checks
+what comes out: HTML built from the shipped template with its stylesheet untouched, a
+one-page PDF, emails, and a score report that says it is standalone. It uses whatever
+model access your shell already has. Results stay in the printed folder.

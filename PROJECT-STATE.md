@@ -2,8 +2,8 @@
 doc-type: project-state
 status: in-progress
 owner: jason
-updated: 2026-11-03
-stop-point: 2026-11-03 — standalone mode (a POV without the dashboard) DESIGNED, not built — ADR-001 + specs/STANDALONE-SPEC.md merged (#18, PR #19), 15 SCs pending as todos. Next is implementation in SKILL.md, SC by SC, each with a test that is broken by hand before it is trusted. PROTECT-1 RESOLVED — strict set to false on Jason's call, gates still required. Still open and Jason's: the PII remedy (#14). Earlier stop-point follows. rungate 0.8.1 merged (#13); re-test procedure and before-baseline recorded under "Re-test when the next rungate release lands" (pai-harness #1286/#1287). STOP AND READ "A real customer name is in the public repo" below before anything else — a named account is live at specs/POV-SPEC.md:355 and in merged history (3397b44), and the gate passes because it is not on the 5-name identity list. Two decisions are Jason's and are blocking: the PII remedy, and PROTECT-1 branch protection. Remaining after those: two renders compared by eye (claim 3), the HTTPS clone path, an evals suite. Open: #11, #14.
+updated: 2026-12-02
+stop-point: 2026-12-02 — standalone mode BUILT on feat/21-standalone-mode (#21): SKILL.md "Standalone mode" S1-S6, skills/pov/references/research-prompts.md (the dashboard's generic research prompts), scripts/sandbox.sh (fresh install, empty config, no dashboard, every run). Sandbox: first run 11/12 (the 12th a bug in the check, fixed), second run 12/12 PASS; both produced a real one-page POV from the shipped template. #14 resolved in the tree by regenerating the spec from the same upstream version with the name redacted; history kept by Jason's call. STANDALONE-SPEC SCs stay unticked: Jason deferred the test-per-SC work (2026-12-02). Not Jason's and open: upstream specs/pov-spec.md had SC-18 and SC-32 rewritten by the rungate scaffold into file-exists checks, so re-syncing to upstream HEAD reds two conformity cases; spec-drift stays red until upstream is fixed (finding on the #21 PR; the dashboard issue was refused by the filing cap and is not filed). Remaining: evals suite, HTTPS clone path, two renders compared by eye, /pov/publish never called. Open: #11, #16.
 ---
 
 # pov-plugin — Project State
@@ -25,6 +25,52 @@ session did not write to it, not because a job failed.
 renderer and the write-up — lives under `~/Projects/POV/runs/`, which is **not a git
 repo**. Nothing backs it up and nothing points at it except this paragraph. If that
 directory is lost, claim 2 below becomes unevidenced.
+
+## Current State (2026-12-02): standalone mode built
+
+**What changed.** The plugin no longer refuses when no dashboard answers. If the
+user points it at material (files, folders, pasted notes), it runs standalone mode
+(`skills/pov/SKILL.md`, last section): reads the material, builds foundational
+intelligence with the dashboard's own generic research prompts
+(`skills/pov/references/research-prompts.md`), writes through step 4's rules,
+renders through the SAME shipped template, checks MACHINE criteria with shell
+commands written in the skill and JUDGMENT criteria with a separate reviewer agent,
+and writes local files only. Peer references are optional (Jason, 2026-10-20).
+Decisions recorded on #21.
+
+**How to test it the way a colleague gets it.** `scripts/sandbox.sh`. Every run is
+a new temp folder, an empty Claude config, the plugin installed from the
+marketplace, a dashboard URL nothing answers on, and a headless POV from the
+material named with `--material` (default: the fictional
+`test/fixtures/standalone/northwind-notes.md`). It exits non-zero if any check
+fails. About 11 minutes per run.
+
+**First full run, 2026-12-02**, from this branch with the fictional notes:
+
+| check | result |
+|---|---|
+| empty config, install, only this plugin | pass |
+| output folder, template stylesheet byte-identical, one-page PDF | pass |
+| 4 emails, 2 research files, report says standalone / not comparable / unmeasured | pass |
+| placeholders | FAIL, a bug in the check (it read the template's own comment); fixed in d80773c |
+
+**Second full run, same day, after the fix: 12 of 12 PASS**, about 11 minutes.
+Both runs recorded one deviation: they probed the default ports before reading
+`POV_DASHBOARD_URL`. Step 1 now opens with the command that reads it (f4ef00e), and a
+third run after that change tried only the explicit URL: 12 of 12 PASS again.
+
+The POV itself was usable. The reviewer still failed SC-5, SC-26, SC-28 and SC-37
+after three passes, so the report said "not ready to send" and listed the fixes.
+That is the design working: the writer never grades itself.
+
+**Deliberately not done.** The 15 SCs in `specs/STANDALONE-SPEC.md` stay unticked;
+Jason chose one markdown PR over a test per SC. The sandbox is the evidence.
+
+**The spec copy is pinned to upstream 517b6606, on purpose.** Upstream HEAD has
+SC-18 and SC-32 rewritten by the rungate scaffold into "test/unit/pov-onepager-render.test.ts
+exists", a dashboard file. Syncing it reds two conformity cases here, so the #14
+scrub regenerated from 517b6606 instead. `spec-drift` "against the real canonical
+spec" is red for that reason and no other.
 
 ## Current State (2026-10-22)
 
@@ -73,7 +119,10 @@ from a local working directory, which stays private and was not modified.
       because this machine is configured for it. A colleague with no GitHub SSH key
       takes a different path.
 
-## A real customer name is in the public repo (2026-10-22) — DECISION NEEDED
+## A real customer name is in the public repo (2026-10-22) — RESOLVED IN THE TREE 2026-12-02
+
+**Resolved in the tree, history kept (Jason, 2026-12-02, #14).** The name was added to the
+gitignored identity list, so the redactor replaces it and IDENT-2 catches it. Kept below as the record.
 
 **Read this before anything else.** Found while checking whether the section below
 ("the history is not clean") was still true. The pre-push squash DID happen — the two
