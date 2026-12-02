@@ -71,6 +71,11 @@ that material goes in as `sources` (step 3). Without one, it is what makes
 
 ### 1. Find the dashboard, or refuse
 
+**Before you probe anything, run `echo "${POV_DASHBOARD_URL:-}"`.** Two
+unattended runs probed the default ports first and read this variable
+afterwards. On a machine where a dashboard is running, that order finds the
+wrong one.
+
 **If `POV_DASHBOARD_URL` is set, use it and probe nothing else.** An explicit
 answer is not a hint to be second-guessed. If it does not answer, do not fall
 back to discovery; treat it as **None** below.
